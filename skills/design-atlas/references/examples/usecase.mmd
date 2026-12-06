@@ -1,0 +1,20 @@
+---
+title: "Usecase 図: ネットショップ - 注文と配送"
+---
+flowchart LR
+  subgraph shop["ネットショップ [システム]"]
+    subgraph zoom_scope["ズームする範囲"]
+      place_order@{ shape: rounded, label: "注文する" }
+    end
+    search_items@{ shape: rounded, label: "商品を探す" }
+    cancel_order@{ shape: rounded, label: "注文を取り消す" }
+    track_delivery@{ shape: rounded, label: "配送の状況を見る" }
+    ship_order@{ shape: rounded, label: "注文の品を発送する" }
+  end
+  customer@{ shape: stadium, label: "購入者" }
+  warehouse_staff@{ shape: stadium, label: "倉庫の担当者" }
+  customer --- search_items
+  customer --- place_order
+  customer --- cancel_order
+  customer --- track_delivery
+  warehouse_staff --- ship_order

@@ -1,0 +1,18 @@
+---
+title: "システムコンテキスト図: ネットショップ"
+---
+flowchart LR
+  customer@{ shape: stadium, label: "購入者<br/>[人]<br/>Web で商品を注文する人" }
+  warehouse_staff@{ shape: stadium, label: "倉庫の担当者<br/>[人]<br/>注文の品を発送する社員" }
+  shop@{ shape: rounded, label: "ネットショップ<br/>[ソフトウェアシステム]<br/>商品を探して注文し、配送の状況を見られるようにする" }
+  payment_service@{ shape: rounded, label: "決済サービス<br/>[ソフトウェアシステム]<br/>カードの支払いを承認する外部のサービス" }
+  customer -->|"商品を探して注文する"| shop
+  warehouse_staff -->|"発送した注文を記録する"| shop
+  shop -->|"カードの支払いの承認を頼む"| payment_service
+  class customer c4Person
+  class payment_service c4ExternalSystem
+  class shop c4System
+  class warehouse_staff c4Person
+  classDef c4Person fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef c4System fill:#1168bd,stroke:#0b4884,color:#ffffff
+  classDef c4ExternalSystem fill:#999999,stroke:#8a8a8a,color:#ffffff

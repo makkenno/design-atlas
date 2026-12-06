@@ -1,0 +1,36 @@
+---
+title: "ダイナミック図: ネットショップ - 注文する"
+---
+flowchart LR
+  subgraph shop["ネットショップ [ソフトウェアシステム]"]
+    subgraph api_server["API サーバー [コンテナ]"]
+      order_api@{ shape: rounded, label: "注文の API<br/>[コンポーネント: Hono]<br/>注文を受け付けて保存する" }
+      payment_worker@{ shape: rounded, label: "支払いのワーカー<br/>[コンポーネント: TypeScript]<br/>待っている注文の支払いを1件ずつ確かめる" }
+      payment_gateway@{ shape: rounded, label: "決済のアダプター<br/>[コンポーネント: TypeScript]<br/>決済サービスの API を呼ぶ" }
+    end
+    web_app@{ shape: rounded, label: "Web アプリ<br/>[コンテナ: React]<br/>商品と注文の画面を表示する" }
+    database@{ shape: cyl, label: "データベース<br/>[コンテナ: PostgreSQL]<br/>注文と在庫を保存する" }
+  end
+  customer@{ shape: stadium, label: "購入者<br/>[人]<br/>商品を買う人" }
+  payment_service@{ shape: rounded, label: "決済サービス<br/>[ソフトウェアシステム]<br/>カードの支払いを承認する" }
+  customer -->|"1: 注文を確定する"| web_app
+  web_app -->|"2: 注文を送る<br/>[JSON/HTTPS]"| order_api
+  order_api -->|"3: 注文を pending で保存する<br/>[SQL]"| database
+  payment_worker -->|"4: 次の注文を取り、在庫を確かめる<br/>[SQL]"| database
+  payment_worker -->|"5: 支払いの承認を頼む"| payment_gateway
+  payment_gateway -->|"6: カードの支払いを承認してもらう<br/>[JSON/HTTPS]"| payment_service
+  payment_worker -->|"7: 結果に合わせて注文を保存する<br/>[SQL]"| database
+  class api_server,shop c4Boundary
+  classDef c4Boundary fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class customer c4Person
+  class database c4Database
+  class order_api c4Component
+  class payment_gateway c4Component
+  class payment_service c4ExternalSystem
+  class payment_worker c4Component
+  class web_app c4Container
+  classDef c4Person fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef c4ExternalSystem fill:#999999,stroke:#8a8a8a,color:#ffffff
+  classDef c4Container fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Database fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Component fill:#85bbf0,stroke:#78a8d8,color:#000000

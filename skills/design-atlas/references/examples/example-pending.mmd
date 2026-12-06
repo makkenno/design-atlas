@@ -1,0 +1,24 @@
+---
+title: "Example 図: 注文する - PendingOrder の2つの例"
+---
+classDiagram
+  class pending_new {
+    status: pending
+    attempts: 0
+    lastError: 無し
+    lastTriedAt: null
+  }
+  class authorizing_first {
+    status: authorizing
+    attempts: 1
+    lastError: 無し
+    lastTriedAt: 2026-01-15T10:00:00Z
+  }
+  class pending_retry {
+    status: pending
+    attempts: 1
+    lastError: timeout
+    lastTriedAt: 2026-01-15T10:00:00Z
+  }
+  pending_new ..> authorizing_first : startAuthorization
+  authorizing_first ..> pending_retry : retryLater

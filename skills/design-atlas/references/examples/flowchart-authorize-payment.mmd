@@ -1,0 +1,24 @@
+---
+title: "Flowchart 図: 注文する - 支払いのワーカー - 支払いを確かめる（runPaymentWorker）"
+---
+flowchart TB
+  to_payment_request@{ shape: rect, label: "toPaymentRequest<br/>アプリケーション" }
+  authorize@{ shape: rect, label: "authorize<br/>アダプター" }
+  result_kind@{ shape: diam, label: "支払いの結果は？" }
+  can_retry@{ shape: diam, label: "canRetry<br/>もう一度試せる？" }
+  mark_paid@{ shape: rect, label: "markPaid<br/>ドメイン" }
+  mark_declined@{ shape: rect, label: "markDeclined<br/>ドメイン" }
+  retry_later@{ shape: rect, label: "retryLater<br/>ドメイン" }
+  fail_order@{ shape: rect, label: "failOrder<br/>ドメイン" }
+  save_order@{ shape: cyl, label: "save<br/>アダプター" }
+  to_payment_request -->|"PaymentRequest"| authorize
+  authorize -->|"PaymentResult"| result_kind
+  result_kind -->|"PaymentId（承認）"| mark_paid
+  result_kind -.->|"断られた"| mark_declined
+  result_kind -.->|"PaymentError（エラー）"| can_retry
+  can_retry -.->|"試せる"| retry_later
+  can_retry -.->|"試せない"| fail_order
+  mark_paid -->|"PaidOrder"| save_order
+  mark_declined -.->|"DeclinedOrder"| save_order
+  retry_later -.->|"PendingOrder"| save_order
+  fail_order -.->|"FailedOrder"| save_order

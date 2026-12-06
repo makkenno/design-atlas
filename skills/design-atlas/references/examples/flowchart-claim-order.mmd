@@ -1,0 +1,14 @@
+---
+title: "Flowchart 図: 注文する - 支払いのワーカー - 注文を取る（claimOrder）"
+---
+flowchart TB
+  next_pending@{ shape: rect, label: "nextPending<br/>アダプター" }
+  has_stock@{ shape: diam, label: "hasAll<br/>在庫がある？" }
+  start_authorization@{ shape: rect, label: "startAuthorization<br/>ドメイン" }
+  cancel_order@{ shape: rect, label: "cancelOrder<br/>ドメイン" }
+  save_order@{ shape: cyl, label: "save<br/>アダプター" }
+  next_pending -->|"PendingOrder"| has_stock
+  has_stock -->|"在庫がある"| start_authorization
+  has_stock -.->|"在庫が無い"| cancel_order
+  start_authorization -->|"AuthorizingOrder"| save_order
+  cancel_order -.->|"CancelledOrder"| save_order

@@ -1,0 +1,58 @@
+---
+title: "State Type 図: 注文する - 注文（Order）"
+---
+classDiagram
+  class PendingOrder {
+    status: pending
+    cancelledAt: never
+    lastError?: PaymentError
+    lastTriedAt: Timestamp | null
+    paidAt: null
+    paymentId: never
+  }
+  class AuthorizingOrder {
+    status: authorizing
+    cancelledAt: never
+    lastError?: PaymentError
+    lastTriedAt: Timestamp
+    paidAt: null
+    paymentId: never
+  }
+  class PaidOrder {
+    status: paid
+    cancelledAt: never
+    lastError: never
+    lastTriedAt: Timestamp
+    paidAt: Timestamp
+    paymentId: PaymentId
+  }
+  class DeclinedOrder {
+    status: declined
+    cancelledAt: never
+    lastError: never
+    lastTriedAt: Timestamp
+    paidAt: null
+    paymentId: never
+  }
+  class CancelledOrder {
+    status: cancelled
+    cancelledAt: Timestamp
+    lastError?: PaymentError
+    lastTriedAt: Timestamp | null
+    paidAt: null
+    paymentId: never
+  }
+  class FailedOrder {
+    status: failed
+    cancelledAt: never
+    lastError: PaymentError
+    lastTriedAt: Timestamp
+    paidAt: null
+    paymentId: never
+  }
+  PendingOrder ..> AuthorizingOrder : startAuthorization
+  AuthorizingOrder ..> PendingOrder : retryLater
+  AuthorizingOrder ..> PaidOrder : markPaid
+  AuthorizingOrder ..> DeclinedOrder : markDeclined
+  AuthorizingOrder ..> FailedOrder : failOrder
+  PendingOrder ..> CancelledOrder : cancelOrder
