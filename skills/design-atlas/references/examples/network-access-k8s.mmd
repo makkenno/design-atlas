@@ -1,0 +1,29 @@
+---
+title: "通信の許可図: 注文システム - 検証環境（Kubernetes）"
+---
+flowchart LR
+  subgraph cluster["検証用クラスタ [クラスタ: Kubernetes]"]
+    subgraph ingress_ns["ingress-nginx ※ポリシー無し [Namespace: 全部許可]"]
+      ingress_controller@{ shape: rect, label: "Ingress コントローラー<br/>[Pod: app.kubernetes.io/name=ingress-nginx]" }
+    end
+    subgraph order_ns["order [Namespace: 既定で拒否（入り・出）]"]
+      api@{ shape: rounded, label: "API ※DNS<br/>[Pod: app=order-api]" }
+      order_db@{ shape: cyl, label: "注文データベース ※DNS<br/>[Pod: app=order-db]" }
+    end
+  end
+  internet@{ shape: rounded, label: "インターネット<br/>[CIDR: 0.0.0.0/0]" }
+  payment@{ shape: rounded, label: "決済サービス<br/>[宛先: インターネット上の HTTPS]" }
+  internet -->|"TCP 443<br/>[Service: LoadBalancer]"| ingress_controller
+  ingress_controller -->|"TCP 8080<br/>[NetworkPolicy: api-from-ingress]"| api
+  api -->|"TCP 5432<br/>[NetworkPolicy: api-to-db, db-from-api]"| order_db
+  api -.->|"TCP 443<br/>[通らない: api の出の許可に宛先が無い]"| payment
+  class cluster,ingress_ns,order_ns naZone
+  classDef naZone fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class api naEndpoint
+  class ingress_controller naInfra
+  class internet naOutside
+  class order_db naEndpoint
+  class payment naOutside
+  classDef naEndpoint fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef naOutside fill:#999999,stroke:#8a8a8a,color:#ffffff
+  classDef naInfra fill:#ffffff,stroke:#444444,color:#000000

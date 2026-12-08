@@ -1,0 +1,35 @@
+---
+title: "権限図: 注文システム - 本番環境 - API（AWS）"
+---
+flowchart LR
+  subgraph api["API x 2 [コンテナのインスタンス: Amazon ECS on Fargate]"]
+    task_role@{ shape: stadium, label: "order-api-task<br/>[IAM ロール: タスクロール]" }
+    exec_role@{ shape: stadium, label: "order-api-exec<br/>[IAM ロール: タスク実行ロール]" }
+  end
+  ecs_tasks@{ shape: stadium, label: "ecs-tasks.amazonaws.com<br/>[信頼する主体: AWS のサービス]" }
+  receipts@{ shape: cyl, label: "order-receipts<br/>[S3 バケット]" }
+  payment_key@{ shape: rounded, label: "order/payment-api-key<br/>[Secrets Manager のシークレット]" }
+  db_password@{ shape: rounded, label: "order/db-password<br/>[Secrets Manager のシークレット]" }
+  all_ecr@{ shape: rounded, label: "全部の ECR リポジトリ（*）<br/>[ECR のリポジトリ]" }
+  all_logs@{ shape: rounded, label: "全部のロググループ（*）<br/>[CloudWatch Logs]" }
+  ecs_tasks -->|"ロールを引き受ける<br/>[信頼ポリシー: sts:AssumeRole]"| task_role
+  ecs_tasks -->|"ロールを引き受ける<br/>[信頼ポリシー: sts:AssumeRole]"| exec_role
+  task_role -->|"読む・書く: s3:GetObject, s3:PutObject<br/>[ポリシー: order-api-receipts]"| receipts
+  task_role -.->|"拒否: s3:DeleteObject<br/>[バケットポリシー]"| receipts
+  task_role -->|"読む: secretsmanager:GetSecretValue<br/>[ポリシー: order-api-secrets]"| payment_key
+  exec_role -->|"読む: secretsmanager:GetSecretValue<br/>[ポリシー: order-api-exec-secrets]"| db_password
+  exec_role -->|"※全部 読む: ecr:BatchGetImage ほか 3 件<br/>[AWS 管理ポリシー: AmazonECSTaskExecutionRolePolicy]"| all_ecr
+  exec_role -->|"※全部 書く: logs:PutLogEvents ほか 1 件<br/>[AWS 管理ポリシー: AmazonECSTaskExecutionRolePolicy]"| all_logs
+  class api pmOwner
+  classDef pmOwner fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class all_ecr pmResource
+  class all_logs pmResource
+  class db_password pmResource
+  class ecs_tasks pmTrusted
+  class exec_role pmPrincipal
+  class payment_key pmResource
+  class receipts pmResource
+  class task_role pmPrincipal
+  classDef pmPrincipal fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef pmTrusted fill:#999999,stroke:#8a8a8a,color:#ffffff
+  classDef pmResource fill:#438dd5,stroke:#3c7fc0,color:#ffffff

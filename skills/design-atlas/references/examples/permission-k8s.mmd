@@ -1,0 +1,24 @@
+---
+title: "権限図: 注文システム - 検証環境 - API（Kubernetes）"
+---
+flowchart LR
+  subgraph api["API x 2 [コンテナのインスタンス: Kubernetes の Pod]"]
+    api_sa@{ shape: stadium, label: "order-api<br/>[ServiceAccount: order]" }
+  end
+  irsa_role@{ shape: stadium, label: "order-api-irsa<br/>[IAM ロール: ServiceAccount 用]" }
+  order_config@{ shape: rounded, label: "order-config<br/>[ConfigMap: order]" }
+  all_secrets@{ shape: rounded, label: "order の全部の Secret<br/>[Secret: order]" }
+  receipts@{ shape: cyl, label: "order-receipts-staging<br/>[S3 バケット]" }
+  api_sa -->|"get, watch<br/>[RoleBinding order-api: Role config-reader]"| order_config
+  api_sa -->|"※全部 get, list<br/>[RoleBinding order-api: Role config-reader]"| all_secrets
+  api_sa -->|"ロールを引き受ける<br/>[信頼ポリシー: sts:AssumeRoleWithWebIdentity]"| irsa_role
+  irsa_role -->|"読む・書く: s3:GetObject, s3:PutObject<br/>[ポリシー: order-api-receipts]"| receipts
+  class api pmOwner
+  classDef pmOwner fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class all_secrets pmResource
+  class api_sa pmPrincipal
+  class irsa_role pmPrincipal
+  class order_config pmResource
+  class receipts pmResource
+  classDef pmPrincipal fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef pmResource fill:#438dd5,stroke:#3c7fc0,color:#ffffff

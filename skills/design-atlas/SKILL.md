@@ -1,6 +1,6 @@
 ---
 name: design-atlas
-description: 「構造と流れのズーム地図」（設計の地図帳）で、システムを C4 モデルの図からユースケース、関数の流れ、状態の型、値の例までズームしながら Mermaid の図にするスキル。C4 のシステムランドスケープ図、システムコンテキスト図、コンテナ図、コンポーネント図、ダイナミック図、デプロイメント図と、SUDO モデリングのユースケース図、関数と型の流れの Flowchart 図、状態の型と遷移の State Type 図、具体的な値の Example 図を1つの地図にまとめ、どの図から描くか、次にどの図へズームするかを決めて描く。C4 のどの図を頼まれたときにも使う（「システムコンテキスト図を描いて」「コンテナ図」「コンポーネント図」「デプロイメント図」「ダイナミック図」「ランドスケープ図」「C4 で図にして」）。「どの図から描けばいいか」「ユースケースから型まで理解したい」「関数型のドメインを図で把握したい」「状態の型と遷移を図にしたい」「判別共用体（discriminated union）の状態を図にしたい」と言われたときにも使う。Use this for any C4 model diagram (system landscape, system context, container, component, dynamic, deployment) and for zooming from use cases down to function flows, state types and example values in Mermaid.
+description: 「構造と流れのズーム地図」（設計の地図帳）で、システムを C4 モデルの図からユースケース、関数の流れ、状態の型、値の例までズームしながら Mermaid の図にするスキル。C4 のシステムランドスケープ図、システムコンテキスト図、コンテナ図、コンポーネント図、ダイナミック図、デプロイメント図と、デプロイメント図からズームする通信の許可図（AWS のセキュリティグループ（SG）・ネットワーク ACL（NACL）、Kubernetes の NetworkPolicy）と権限図（AWS の IAM のロール・ポリシー・信頼関係、Kubernetes の RBAC・ServiceAccount）と、SUDO モデリングのユースケース図、関数と型の流れの Flowchart 図、状態の型と遷移の State Type 図、具体的な値の Example 図を1つの地図にまとめ、どの図から描くか、次にどの図へズームするかを決めて描く。C4 のどの図を頼まれたときにも使う（「システムコンテキスト図を描いて」「コンテナ図」「コンポーネント図」「デプロイメント図」「ダイナミック図」「ランドスケープ図」「C4 で図にして」）。「どの図から描けばいいか」「ユースケースから型まで理解したい」「関数型のドメインを図で把握したい」「状態の型と遷移を図にしたい」「判別共用体（discriminated union）の状態を図にしたい」と言われたときにも使う。「SG の図」「セキュリティグループ」「NACL」「NetworkPolicy」「どこからどこへ通信できるか図にしたい」「通信の許可の図」「IAM の図」「IAM ロールとポリシーを図にしたい」「RBAC」「ServiceAccount の権限」「権限の図」「誰が何をできるか図にしたい」と言われたときにも、Terraform、CDK、Kubernetes のマニフェスト、Helm から読んで描くために使う。Use this for any C4 model diagram (system landscape, system context, container, component, dynamic, deployment), for network access diagrams (AWS security groups, NACLs, Kubernetes NetworkPolicy) and permission diagrams (AWS IAM roles and policies, Kubernetes RBAC) read from IaC, and for zooming from use cases down to function flows, state types and example values in Mermaid.
 ---
 
 # 構造と流れのズーム地図（設計の地図帳）
@@ -14,6 +14,8 @@ description: 「構造と流れのズーム地図」（設計の地図帳）で�
 - C4 モデル（Simon Brown、https://c4model.com/ ）: 段階を追ってズームする構造の図。Landscape、System Context、Container、Component、Dynamic、Deployment の6つの図は、c4model.com の定義に沿って描く。
 - SUDO モデリング（https://little-hand-s.notion.site/10-f79853f8e1e54f429e14ad9cecc87f35 ）: システム関連図、ユースケース図、ドメインモデル図、オブジェクト図の4つ。ここからユースケース図とオブジェクト図（このスキルでは Example 図）を取り入れた。
 - 関数型ドメインモデリング（Scott Wlaschin『Domain Modeling Made Functional』 https://pragprog.com/titles/swdddf/domain-modeling-made-functional/ ）: 状態ごとに型を分け、状態を変える関数を型から型への変換として書く考え方。Flowchart 図と State Type 図のもとにした。
+
+通信の許可図と権限図は、C4 モデルにも上の2つにも無く、design-atlas が Deployment 図の先に足した図である。AWS と Kubernetes の公式ドキュメントの定義に沿って描く（出典はそれぞれのファイルにある）。
 
 ## 地図
 
@@ -29,10 +31,14 @@ flowchart TB
   flow@{ shape: rect, label: "Flowchart 図" }
   state_type@{ shape: rect, label: "State Type 図" }
   example@{ shape: rect, label: "Example 図" }
+  network_access@{ shape: rect, label: "通信の許可図" }
+  permission@{ shape: rect, label: "権限図" }
   landscape --> context
   context -->|"内部構成"| container
   container --> component
   container -->|"環境毎の差異表現"| deployment
+  deployment -->|"通り道の許可"| network_access
+  deployment -->|"動く身元の権限"| permission
   component --> state_type
   context -->|"ドメインの分析"| usecase
   usecase -->|"特定のユースケースの流れ"| dynamic
@@ -41,7 +47,7 @@ flowchart TB
   state_type -->|"具体的な値の例"| example
 ```
 
-- 静的な構造の柱: Landscape 図 → System Context 図 → Container 図 → Component 図 → State Type 図。Container 図からは Deployment 図（環境ごとの違い）にも行く。
+- 静的な構造の柱: Landscape 図 → System Context 図 → Container 図 → Component 図 → State Type 図。Container 図からは Deployment 図（環境ごとの違い）にも行く。Deployment 図からは、通信の許可図（どの通信が通るか）と権限図（誰が何をしてよいか）にズームする。
 - 流れの柱: System Context 図 →（ドメインの分析）Usecase 図 →（特定のユースケースの流れ）Dynamic 図 → Flowchart 図 → State Type 図。
 - State Type 図 →（具体的な値の例）Example 図。
 
@@ -95,6 +101,22 @@ flowchart TB
 - 作り方の決まり: [references/deployment.md](references/deployment.md)。
 - 出力の形: フローチャート。
 
+### 通信の許可図
+
+- 答える問い: 1つの環境で、どこからどこへ、どのプロトコルとポートの通信が通るか。どのルール（SG、NACL、NetworkPolicy）がそれを許しているか。
+- ズームして来る図: Deployment 図（通り道の許可）。
+- 範囲: 環境1つ。AWS と Kubernetes は別の図にする。
+- 作り方の決まり: [references/network-access.md](references/network-access.md)。C4 の図ではなく、design-atlas が足した図。
+- 出力の形: フローチャート。破線の枠はルールが付く区切り（VPC、サブネット、Namespace）、箱は Deployment 図と同じ名前の端点、矢印は通る通信、点線は通らない通信。
+
+### 権限図
+
+- 答える問い: 1つの環境で、どのコンテナが、どの身元（IAM ロール、ServiceAccount）で、どのリソースに何をしてよいか。誰がそのロールを引き受けられるか。
+- ズームして来る図: Deployment 図（動く身元の権限）。
+- 範囲: 環境1つの、コンテナ1つ（ほかの断面は作り方の決まりにある）。
+- 作り方の決まり: [references/permission.md](references/permission.md)。C4 の図ではなく、design-atlas が足した図。
+- 出力の形: フローチャート。破線の枠は主体を使うコンテナ、楕円は主体、箱はリソース、矢印は許可と引き受け、点線は明示の拒否。
+
 ### Usecase 図
 
 - 答える問い: 人がこのシステムで何をするか。どのユースケースにズームするか。
@@ -141,7 +163,7 @@ flowchart TB
 
 - 1枚に1つの見方だけを描く。構造と流れ、型と値を1枚に混ぜない。
 - 矢印はおおむね12本までにする。超えるなら、範囲を絞るか図を分ける。C4 モデルの FAQ（https://c4model.com/faq の「Does the C4 model scale?」）も、大きな図は読みにくいので、ユースケースなどに絞った小さな図に分けるよう勧めている。12本は目安で、公式の数ではない。
-- 図の中身は、コードを読んで決める。名前や要約だけで決めない。根拠はコードの `file:line`（例：`src/orders/domain/transitions.ts:40`）で示す。
+- 図の中身は、コードを読んで決める。名前や要約だけで決めない。通信の許可図と権限図も、Terraform、CDK、マニフェストなどのコードから読み、動いている環境（`aws` コマンド、`kubectl`）からは読まない。根拠はコードの `file:line`（例：`src/orders/domain/transitions.ts:40`）で示す。
 - 確かめた事実と推論を分けて伝える。コードで確かめられなかったことは「推論」「未確認」と書く。
 - 図は、標準の Mermaid（mermaid.js でそのまま描ける形）で書く。
 - 図ごとに1つのコードブロックにする。コードブロックの外に、根拠（`file:line`）、推論で決めたこと、描かなかったものを短く書く。C4 の図では凡例も書く。
@@ -159,4 +181,4 @@ State Type 図を描いたら、次の4つを確かめて報告する。見つ�
 
 ## 見本
 
-架空のネットショップの「注文する」ユースケースを、System Context 図から Example 図まで描いた見本が [references/sample-online-shop.md](references/sample-online-shop.md) にある。見本の根拠にした架空のコードは `references/sample/src/orders/` に、図の Mermaid は `references/examples/` にある。
+架空のネットショップの「注文する」ユースケースを、System Context 図から Example 図まで描いた見本が [references/sample-online-shop.md](references/sample-online-shop.md) にある。見本の根拠にした架空のコードは `references/sample/src/orders/` に、図の Mermaid は `references/examples/` にある。通信の許可図と権限図の見本（架空の注文システム、AWS と Kubernetes のそれぞれ）は、`references/network-access.md`、`references/permission.md` と `references/examples/` にある。

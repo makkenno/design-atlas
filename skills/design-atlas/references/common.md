@@ -1,6 +1,6 @@
 # 全部の図に共通の決まり
 
-design-atlas の10種類の図が共通で使う決まり。図ごとの決まりは、それぞれのファイル（`landscape.md` など）にある。節の見出しに「C4 の図だけ」とあるものは、Landscape、System Context、Container、Component、Dynamic、Deployment の6つの図にだけ当てはめる。
+design-atlas の12種類の図が共通で使う決まり。図ごとの決まりは、それぞれのファイル（`landscape.md` など）にある。節の見出しに「C4 の図だけ」とあるものは、Landscape、System Context、Container、Component、Dynamic、Deployment の6つの図にだけ当てはめる。通信の許可図と権限図は C4 の図ではないので、「C4 の図だけ」の節は当てはめず、それぞれのファイルの書式に従う。
 
 ## すべての図
 
@@ -43,7 +43,7 @@ design-atlas の10種類の図が共通で使う決まり。図ごとの決ま�
 - どの図にも描かなかった関係があれば、図の外の文で補う。
 - 全体像が見えにくくなるので、全体を見せる1枚（要素だけで矢印を絞ったもの）が要るかを考え、要るなら一緒に出す。
 
-Flowchart 図は、処理の区切り（「注文を取る」と「支払いを確かめる」など）で分ける。State Type 図は、ユースケースで分ける。
+Flowchart 図は、処理の区切り（「注文を取る」と「支払いを確かめる」など）で分ける。State Type 図は、ユースケースで分ける。通信の許可図は、外からの入口・中のやり取り・外への出口・端点1つのどれかで分ける（`network-access.md`）。権限図は、コンテナ1つ・リソース1つ・人と CI・AWS と Kubernetes のどれかで分ける（`permission.md`）。
 
 ### Mermaid の書き方
 
