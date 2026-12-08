@@ -1,0 +1,28 @@
+---
+title: "通信の許可図の差分: 注文システム - 本番環境（AWS）（main → feature/order-cache）"
+---
+flowchart LR
+  subgraph vpc["注文システムの VPC [VPC: 10.0.0.0/16]"]
+    subgraph public_subnet["パブリックサブネット x 2 [サブネット: NACL public]"]
+      load_balancer@{ shape: rect, label: "ロードバランサー<br/>[SG: order-alb]" }
+    end
+    subgraph app_subnet["アプリのサブネット x 2 [サブネット: NACL app]"]
+      api@{ shape: rounded, label: "API<br/>[SG: order-api]" }
+    end
+    subgraph data_subnet["データのサブネット x 2 [サブネット: NACL data]"]
+      order_cache@{ shape: cyl, label: "キャッシュ ＋新規<br/>[SG: order-cache]" }
+    end
+  end
+  payment@{ shape: rounded, label: "決済サービス<br/>[宛先: プレフィックスリスト payment-api]" }
+  api ==>|"＋ TCP 6379<br/>[SG order-cache: SG order-api から]"| order_cache
+  api -.->|"− TCP 443<br/>[通らなくなる: SG order-api の出を絞った]"| load_balancer
+  api -->|"△ TCP 443（前: ※外向きは全部許可）<br/>[SG order-api の出: プレフィックスリスト payment-api]"| payment
+  class app_subnet,data_subnet,public_subnet,vpc naZone
+  classDef naZone fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class api naEndpoint
+  class load_balancer naInfra
+  class order_cache naEndpoint
+  class payment naOutside
+  classDef naEndpoint fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef naOutside fill:#999999,stroke:#8a8a8a,color:#ffffff
+  classDef naInfra fill:#ffffff,stroke:#444444,color:#000000
