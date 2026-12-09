@@ -19,10 +19,8 @@
         margin: 12px 0 32px;
       }
 
-      pre.mermaid-code {
-        background: #f6f6f6;
-        overflow-x: auto;
-        padding: 12px;
+      #state-type.atlas-canvas {
+        height: 720px;
       }
     </style>
   </head>
@@ -31,7 +29,7 @@
     <p>
       架空のネットショップの「注文する」ユースケースを、地図帳の HTML にまとめた見本です。このファイルと同じフォルダに
       <code>atlas-canvas.js</code> を置いて、ブラウザで開きます（file:// でも開けます）。flowchart
-      の図は、箱をドラッグで動かせます。「Mermaid をコピー」を押すと、位置の行（<code>%% layout</code>）を含んだ
+      とクラス図（State Type 図と Example 図）は、箱をドラッグで動かせます。「Mermaid をコピー」を押すと、位置の行（<code>%% layout</code>）を含んだ
       Mermaid をコピーします。
     </p>
 
@@ -98,26 +96,97 @@ flowchart TB
 </pre>
 
     <h2>3. State Type 図</h2>
-    <p>flowchart 以外の図は、動かせる図にしません。Mermaid のコードのまま載せます（見本では欄と矢印の一部だけを載せています）。</p>
-    <pre class="mermaid-code">
+    <p>
+      State Type 図と Example 図（クラス図）も、箱をドラッグで動かせます。位置の行は
+      <code>%% layout &lt;クラスの ID&gt; &lt;x&gt; &lt;y&gt;</code> です。
+    </p>
+    <pre class="atlas-diagram" id="state-type">
 ---
 title: "State Type 図: 注文する - 注文（Order）"
 ---
 classDiagram
   class PendingOrder {
     status: pending
+    cancelledAt: never
+    lastError?: PaymentError
     lastTriedAt: Timestamp | null
+    paidAt: null
+    paymentId: never
   }
   class AuthorizingOrder {
     status: authorizing
+    cancelledAt: never
+    lastError?: PaymentError
     lastTriedAt: Timestamp
+    paidAt: null
+    paymentId: never
   }
   class PaidOrder {
     status: paid
+    cancelledAt: never
+    lastError: never
+    lastTriedAt: Timestamp
+    paidAt: Timestamp
     paymentId: PaymentId
   }
-  PendingOrder ..> AuthorizingOrder : startAuthorization
-  AuthorizingOrder ..> PaidOrder : markPaid
+  class DeclinedOrder {
+    status: declined
+    cancelledAt: never
+    lastError: never
+    lastTriedAt: Timestamp
+    paidAt: null
+    paymentId: never
+  }
+  class CancelledOrder {
+    status: cancelled
+    cancelledAt: Timestamp
+    lastError?: PaymentError
+    lastTriedAt: Timestamp | null
+    paidAt: null
+    paymentId: never
+  }
+  class FailedOrder {
+    status: failed
+    cancelledAt: never
+    lastError: PaymentError
+    lastTriedAt: Timestamp
+    paidAt: null
+    paymentId: never
+  }
+  PendingOrder ..&gt; AuthorizingOrder : startAuthorization
+  AuthorizingOrder ..&gt; PendingOrder : retryLater
+  AuthorizingOrder ..&gt; PaidOrder : markPaid
+  AuthorizingOrder ..&gt; DeclinedOrder : markDeclined
+  AuthorizingOrder ..&gt; FailedOrder : failOrder
+  PendingOrder ..&gt; CancelledOrder : cancelOrder
+</pre>
+
+    <h2>4. Example 図</h2>
+    <pre class="atlas-diagram">
+---
+title: "Example 図: 注文する - PendingOrder の2つの例"
+---
+classDiagram
+  class pending_new {
+    status: pending
+    attempts: 0
+    lastError: 無し
+    lastTriedAt: null
+  }
+  class authorizing_first {
+    status: authorizing
+    attempts: 1
+    lastError: 無し
+    lastTriedAt: 2026-01-15T10:00:00Z
+  }
+  class pending_retry {
+    status: pending
+    attempts: 1
+    lastError: timeout
+    lastTriedAt: 2026-01-15T10:00:00Z
+  }
+  pending_new ..&gt; authorizing_first : startAuthorization
+  authorizing_first ..&gt; pending_retry : retryLater
 </pre>
 
     <script src="atlas-canvas.js"></script>

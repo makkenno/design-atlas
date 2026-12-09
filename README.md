@@ -53,7 +53,7 @@ flowchart TB
 
 図は標準の Mermaid で、行列は Markdown の表で出力します。2つの版（git のリビジョンなど）を比べるときは、行列の変わったマスだけを `＋`（新しく通る・できる）、`−`（通らなくなる・できなくなる）、`△`（条件が変わる）の印で示します。図ごとの描き方は [skills/design-atlas/references/](skills/design-atlas/references/) に1図1ファイルで置き、架空のネットショップを題材にした見本を付けています。入口は [skills/design-atlas/SKILL.md](skills/design-atlas/SKILL.md) です。
 
-地図帳を HTML にまとめるときは、flowchart の図を、箱をドラッグで動かせる図にできます（`skills/design-atlas/assets/atlas-canvas.js`）。動かした位置は、Mermaid のコメント行（`%% layout <ノードの ID> <x> <y>`）としてコピーし、図に戻せます。使い方は [skills/design-atlas/references/html.md](skills/design-atlas/references/html.md) にあります。
+地図帳を HTML にまとめるときは、flowchart の図とクラス図（State Type 図と Example 図）を、箱をドラッグで動かせる図にできます（`skills/design-atlas/assets/atlas-canvas.js`）。動かした位置は、Mermaid のコメント行（`%% layout <ノードまたはクラスの ID> <x> <y>`）としてコピーし、図に戻せます。使い方は [skills/design-atlas/references/html.md](skills/design-atlas/references/html.md) にあります。
 
 ## 入れ方
 
