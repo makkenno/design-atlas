@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>地図帳の見本：ネットショップの注文する</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        line-height: 1.7;
+        margin: 24px auto;
+        max-width: 1100px;
+        padding: 0 16px;
+      }
+
+      /* 図の高さは、ページの CSS で .atlas-canvas の height を決める（決めなければ 480px）。 */
+      .atlas-canvas {
+        height: 520px;
+        margin: 12px 0 32px;
+      }
+
+      pre.mermaid-code {
+        background: #f6f6f6;
+        overflow-x: auto;
+        padding: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>地図帳の見本：ネットショップの注文する</h1>
+    <p>
+      架空のネットショップの「注文する」ユースケースを、地図帳の HTML にまとめた見本です。このファイルと同じフォルダに
+      <code>atlas-canvas.js</code> を置いて、ブラウザで開きます（file:// でも開けます）。flowchart
+      の図は、箱をドラッグで動かせます。「Mermaid をコピー」を押すと、位置の行（<code>%% layout</code>）を含んだ
+      Mermaid をコピーします。
+    </p>
+
+    <h2>1. Dynamic 図</h2>
+    <p>位置の行がある箱は、その位置に置きます。位置の行が無い箱だけを自動で並べます。</p>
+    <pre class="atlas-diagram">
+---
+title: "ダイナミック図: ネットショップ - 注文する"
+---
+flowchart LR
+  subgraph shop["ネットショップ [ソフトウェアシステム]"]
+    subgraph api_server["API サーバー [コンテナ]"]
+      order_api@{ shape: rounded, label: "注文の API&lt;br/&gt;[コンポーネント: Hono]&lt;br/&gt;注文を受け付けて保存する" }
+      payment_worker@{ shape: rounded, label: "支払いのワーカー&lt;br/&gt;[コンポーネント: TypeScript]&lt;br/&gt;待っている注文の支払いを1件ずつ確かめる" }
+      payment_gateway@{ shape: rounded, label: "決済のアダプター&lt;br/&gt;[コンポーネント: TypeScript]&lt;br/&gt;決済サービスの API を呼ぶ" }
+    end
+    web_app@{ shape: rounded, label: "Web アプリ&lt;br/&gt;[コンテナ: React]&lt;br/&gt;商品と注文の画面を表示する" }
+    database@{ shape: cyl, label: "データベース&lt;br/&gt;[コンテナ: PostgreSQL]&lt;br/&gt;注文と在庫を保存する" }
+  end
+  customer@{ shape: stadium, label: "購入者&lt;br/&gt;[人]&lt;br/&gt;商品を買う人" }
+  payment_service@{ shape: rounded, label: "決済サービス&lt;br/&gt;[ソフトウェアシステム]&lt;br/&gt;カードの支払いを承認する" }
+  customer -->|"1: 注文を確定する"| web_app
+  web_app -->|"2: 注文を送る&lt;br/&gt;[JSON/HTTPS]"| order_api
+  order_api -->|"3: 注文を pending で保存する&lt;br/&gt;[SQL]"| database
+  payment_worker -->|"4: 次の注文を取り、在庫を確かめる&lt;br/&gt;[SQL]"| database
+  payment_worker -->|"5: 支払いの承認を頼む"| payment_gateway
+  payment_gateway -->|"6: カードの支払いを承認してもらう&lt;br/&gt;[JSON/HTTPS]"| payment_service
+  payment_worker -->|"7: 結果に合わせて注文を保存する&lt;br/&gt;[SQL]"| database
+  class api_server,shop c4Boundary
+  classDef c4Boundary fill:none,stroke:#444444,stroke-dasharray:6 4,color:#444444
+  class customer c4Person
+  class database c4Database
+  class order_api c4Component
+  class payment_gateway c4Component
+  class payment_service c4ExternalSystem
+  class payment_worker c4Component
+  class web_app c4Container
+  classDef c4Person fill:#08427b,stroke:#073b6f,color:#ffffff
+  classDef c4ExternalSystem fill:#999999,stroke:#8a8a8a,color:#ffffff
+  classDef c4Container fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Database fill:#438dd5,stroke:#3c7fc0,color:#ffffff
+  classDef c4Component fill:#85bbf0,stroke:#78a8d8,color:#000000
+  %% layout database 1492 0
+  %% layout payment_service 2000 308
+</pre>
+
+    <h2>2. Flowchart 図</h2>
+    <p>位置の行がまだ無い図です。全部の箱を自動で並べます。</p>
+    <pre class="atlas-diagram">
+---
+title: "Flowchart 図: 注文する - 支払いのワーカー - 注文を取る（claimOrder）"
+---
+flowchart TB
+  next_pending@{ shape: rect, label: "nextPending&lt;br/&gt;アダプター" }
+  has_stock@{ shape: diam, label: "hasAll&lt;br/&gt;在庫がある？" }
+  start_authorization@{ shape: rect, label: "startAuthorization&lt;br/&gt;ドメイン" }
+  cancel_order@{ shape: rect, label: "cancelOrder&lt;br/&gt;ドメイン" }
+  save_order@{ shape: cyl, label: "save&lt;br/&gt;アダプター" }
+  next_pending -->|"PendingOrder"| has_stock
+  has_stock -->|"在庫がある"| start_authorization
+  has_stock -.->|"在庫が無い"| cancel_order
+  start_authorization -->|"AuthorizingOrder"| save_order
+  cancel_order -.->|"CancelledOrder"| save_order
+</pre>
+
+    <h2>3. State Type 図</h2>
+    <p>flowchart 以外の図は、動かせる図にしません。Mermaid のコードのまま載せます（見本では欄と矢印の一部だけを載せています）。</p>
+    <pre class="mermaid-code">
+---
+title: "State Type 図: 注文する - 注文（Order）"
+---
+classDiagram
+  class PendingOrder {
+    status: pending
+    lastTriedAt: Timestamp | null
+  }
+  class AuthorizingOrder {
+    status: authorizing
+    lastTriedAt: Timestamp
+  }
+  class PaidOrder {
+    status: paid
+    paymentId: PaymentId
+  }
+  PendingOrder ..> AuthorizingOrder : startAuthorization
+  AuthorizingOrder ..> PaidOrder : markPaid
+</pre>
+
+    <script src="atlas-canvas.js"></script>
+  </body>
+</html>

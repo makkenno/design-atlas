@@ -53,6 +53,8 @@ flowchart TB
 
 図は標準の Mermaid で、行列は Markdown の表で出力します。2つの版（git のリビジョンなど）を比べるときは、行列の変わったマスだけを `＋`（新しく通る・できる）、`−`（通らなくなる・できなくなる）、`△`（条件が変わる）の印で示します。図ごとの描き方は [skills/design-atlas/references/](skills/design-atlas/references/) に1図1ファイルで置き、架空のネットショップを題材にした見本を付けています。入口は [skills/design-atlas/SKILL.md](skills/design-atlas/SKILL.md) です。
 
+地図帳を HTML にまとめるときは、flowchart の図を、箱をドラッグで動かせる図にできます（`skills/design-atlas/assets/atlas-canvas.js`）。動かした位置は、Mermaid のコメント行（`%% layout <ノードの ID> <x> <y>`）としてコピーし、図に戻せます。使い方は [skills/design-atlas/references/html.md](skills/design-atlas/references/html.md) にあります。
+
 ## 入れ方
 
 [skills CLI](https://github.com/vercel-labs/skills)（`npx skills`）で入れます。Node.js が必要です。
@@ -79,6 +81,7 @@ skills CLI を使わない場合は、このリポジトリの `skills/design-at
 - SUDO モデリング（little-hands' note「10分でわかるドメインモデリング」、https://little-hand-s.notion.site/10-f79853f8e1e54f429e14ad9cecc87f35 ）：ユースケース図とオブジェクト図の考え方を参考にしました。
 - 関数型ドメインモデリング（Scott Wlaschin『Domain Modeling Made Functional』、https://pragprog.com/titles/swdddf/domain-modeling-made-functional/ ）：状態ごとに型を分ける考え方を参考にしました。
 - 通信の許可図と権限図、到達の行列と権限の行列：C4 モデルには無い、このスキルが足したものです。AWS（https://docs.aws.amazon.com/ ）と Kubernetes（https://kubernetes.io/docs/ ）の公式ドキュメントの定義に沿っています。引用した英語はそれぞれのページからのもので、ページの URL は `references/network-access.md` と `references/permission.md` にあります。
+- 埋め込み用の図（`skills/design-atlas/assets/atlas-canvas.js`）：React、React Flow、Mermaid などのライブラリを1つのファイルに同梱しています。同梱したライブラリは、それぞれのライセンス（MIT、ISC、BSD-3-Clause、Apache-2.0 など）に従います。名前、版、ライセンスの本文は [skills/design-atlas/assets/THIRD_PARTY_LICENSES.md](skills/design-atlas/assets/THIRD_PARTY_LICENSES.md) にあります。atlas-canvas.js を人に渡すときは、THIRD_PARTY_LICENSES.md も一緒に渡してください。
 - 行列と差分の形：cyclonus の probe の真理値表（https://github.com/mattfenwick/cyclonus ）、np-guard の netpol-analyzer の list と diff の出力（https://github.com/np-guard/netpol-analyzer ）、rakkess の表（https://github.com/corneliusweig/rakkess ）を参考にしました。コードや出力は取り込んでいません。
 
 このスキルは、上のどの作者や団体とも関係がなく、認められたものでもありません。

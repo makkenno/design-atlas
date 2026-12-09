@@ -189,6 +189,8 @@ flowchart TB
 - 図は、標準の Mermaid（mermaid.js でそのまま描ける形）で書く。到達の行列と権限の行列は Markdown の表で書き、図より先に出す。色に頼らず、`✔`、`✖`、`＋`、`−`、`△` などの印で区別する。
 - 図ごとに1つのコードブロックにする。コードブロックの外に、根拠（`file:line`）、推論で決めたこと、描かなかったものを短く書く。C4 の図では凡例も書く。
 - 回答を表示する場所が ```` ```mermaid ```` のコードブロックを図として描いてしまい、コードをコピーできないときは、言語名のないコードブロック（```` ``` ```` だけ）で出す。
+- 図には位置（座標）を書かない。ただし、図にすでに位置の行（`%% layout <ノードの ID> <x> <y>`）があれば、作り直しても消さずに残し、ノードの ID を変えない。消したノードの位置の行は消す。新しいノードには位置の行を書かない（自動で並ぶ）。
+- 地図帳を HTML にまとめるよう頼まれたら、[references/html.md](references/html.md) に従う。flowchart の図は `<pre class="atlas-diagram">` に入れ、`assets/atlas-canvas.js` を HTML の隣に写して `<script src>` で読む。人は箱をドラッグで動かし、位置の行を含んだ Mermaid をコピーできる。flowchart 以外の図は今までどおり Mermaid のコードで載せる。
 - 決まりは言語を問わない。見本と例は TypeScript と zod で示している。ほかの言語では、型と関数の名前をその言語のもの（直和型、sealed class、enum と構造体など）に読み替える。
 
 ## 図と図のあいだの検査
@@ -202,4 +204,4 @@ State Type 図を描いたら、次の4つを確かめて報告する。見つ�
 
 ## 見本
 
-架空のネットショップの「注文する」ユースケースを、System Context 図から Example 図まで描いた見本が [references/sample-online-shop.md](references/sample-online-shop.md) にある。見本の根拠にした架空のコードは `references/sample/src/orders/` に、図の Mermaid は `references/examples/` にある。到達の行列・通信の許可図と、権限の行列・権限図の見本（架空の注文システム、AWS と Kubernetes のそれぞれ）と、到達の行列の差分の見本（AWS）は、`references/network-access.md`、`references/permission.md` と `references/examples/` にある。
+架空のネットショップの「注文する」ユースケースを、System Context 図から Example 図まで描いた見本が [references/sample-online-shop.md](references/sample-online-shop.md) にある。見本の根拠にした架空のコードは `references/sample/src/orders/` に、図の Mermaid は `references/examples/` にある。到達の行列・通信の許可図と、権限の行列・権限図の見本（架空の注文システム、AWS と Kubernetes のそれぞれ）と、到達の行列の差分の見本（AWS）は、`references/network-access.md`、`references/permission.md` と `references/examples/` にある。地図帳の HTML の見本は `assets/atlas-example.html` にある。
