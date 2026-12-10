@@ -27,8 +27,8 @@
   <body>
     <h1>地図帳の見本：ネットショップの注文する</h1>
     <p>
-      架空のネットショップの「注文する」ユースケースを、地図帳の HTML にまとめた見本です。このファイルと同じフォルダに
-      <code>atlas-canvas.js</code> を置いて、ブラウザで開きます（file:// でも開けます）。flowchart
+      架空のネットショップの「注文する」ユースケースを、地図帳の HTML にまとめた見本です。<code>atlas-canvas.js</code> は
+      jsDelivr の CDN から読むので、ブラウザで開くだけで動きます（file:// でも開けます）。flowchart
       とクラス図（State Type 図と Example 図）は、箱をドラッグで動かせます。「Mermaid をコピー」を押すと、位置の行（<code>%% layout</code>）を含んだ
       Mermaid をコピーします。
     </p>
@@ -189,6 +189,12 @@ classDiagram
   authorizing_first ..&gt; pending_retry : retryLater
 </pre>
 
-    <script src="atlas-canvas.js"></script>
+    <!--
+      atlas-canvas.js を CDN から読む。@ の後ろはタグで、ブランチ（@main）は使わない。
+      同梱したライブラリのライセンス: https://github.com/makkenno/design-atlas/blob/v0.1.0/skills/design-atlas/assets/THIRD_PARTY_LICENSES.md
+      ネットにつながらない場所で開くときは、atlas-canvas.js と THIRD_PARTY_LICENSES.md をこの HTML と同じフォルダに写し、
+      次の行を <script src="atlas-canvas.js"></script> に替える。
+    -->
+    <script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.1.0/skills/design-atlas/assets/atlas-canvas.js"></script>
   </body>
 </html>

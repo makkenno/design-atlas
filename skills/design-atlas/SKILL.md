@@ -190,7 +190,7 @@ flowchart TB
 - 図ごとに1つのコードブロックにする。コードブロックの外に、根拠（`file:line`）、推論で決めたこと、描かなかったものを短く書く。C4 の図では凡例も書く。
 - 回答を表示する場所が ```` ```mermaid ```` のコードブロックを図として描いてしまい、コードをコピーできないときは、言語名のないコードブロック（```` ``` ```` だけ）で出す。
 - 図には位置（座標）を書かない。ただし、図にすでに位置の行（`%% layout <ノードの ID> <x> <y>`）があれば、作り直しても消さずに残し、ノードの ID を変えない。消したノードの位置の行は消す。新しいノードには位置の行を書かない（自動で並ぶ）。
-- 地図帳を HTML にまとめるよう頼まれたら、[references/html.md](references/html.md) に従う。flowchart の図とクラス図（State Type 図と Example 図）は `<pre class="atlas-diagram">` に入れ、`assets/atlas-canvas.js` を HTML の隣に写して `<script src>` で読む。人は箱をドラッグで動かし、位置の行を含んだ Mermaid をコピーできる。到達の行列と権限の行列は HTML の表にする。
+- 地図帳を HTML にまとめるよう頼まれたら、[references/html.md](references/html.md) に従う。flowchart の図とクラス図（State Type 図と Example 図）は `<pre class="atlas-diagram">` に入れ、`assets/atlas-canvas.js` は、基本は jsDelivr の CDN からタグで版を固定した URL で読み、ネットにつながらない場所で開く HTML では HTML の隣に写して読む。人は箱をドラッグで動かし、位置の行を含んだ Mermaid をコピーできる。到達の行列と権限の行列は HTML の表にする。
 - 決まりは言語を問わない。見本と例は TypeScript と zod で示している。ほかの言語では、型と関数の名前をその言語のもの（直和型、sealed class、enum と構造体など）に読み替える。
 
 ## 図と図のあいだの検査

@@ -9,14 +9,54 @@
 ## 使うもの
 
 - `assets/atlas-canvas.js`: 埋め込み用の図。1ファイルで動き、file:// で開いた HTML でも動く。大きさは約 4.2MB（gzip で約 1.2MB）。大半は Mermaid のパーサーである。
-- `assets/THIRD_PARTY_LICENSES.md`: `atlas-canvas.js` に同梱したライブラリ（React、React Flow、Mermaid など）のライセンス。`atlas-canvas.js` を人に渡すときは、このファイルも一緒に渡す。
+- `assets/THIRD_PARTY_LICENSES.md`: `atlas-canvas.js` に同梱したライブラリ（React、React Flow、Mermaid など）のライセンス。
 - `assets/atlas-example.html`: 見本。架空のネットショップの「注文する」の Dynamic 図、Flowchart 図、State Type 図、Example 図を載せている。
+
+## atlas-canvas.js の読み込み方
+
+読み込み方は2つある。基本は CDN から読む形にする。
+
+### 基本の形：CDN から読む
+
+jsDelivr が配信する GitHub のファイルを、タグで版を固定して読む。HTML は1つのファイルだけで渡せる。
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.1.0/skills/design-atlas/assets/atlas-canvas.js"></script>
+<!-- atlas-canvas.js が同梱するライブラリのライセンス: https://github.com/makkenno/design-atlas/blob/v0.1.0/skills/design-atlas/assets/THIRD_PARTY_LICENSES.md -->
+```
+
+- URL の `@` の後ろには、タグ（`v0.1.0` など）を書く。使えるタグは https://github.com/makkenno/design-atlas/tags で確かめ、新しいものを使う。
+- `@main` のようなブランチの名前は使わない。jsDelivr はブランチの URL を最大12時間キャッシュするので、新しい `atlas-canvas.js` がいつ届くか読めない。タグの URL の中身は変わらないので、HTML を開くたびに同じ図になる。
+- 開く人のブラウザが cdn.jsdelivr.net につながる必要がある。
+
+### もう一つの形：同じフォルダに写す
+
+ネットにつながらない場所で開く HTML では、`assets/atlas-canvas.js` を HTML と同じフォルダに写し、相対パスで読む。
+
+```html
+<script src="atlas-canvas.js"></script>
+```
+
+- HTML を渡すときは、`atlas-canvas.js` と `THIRD_PARTY_LICENSES.md` も同じフォルダに入れて一緒に渡す。
+
+### どちらを選ぶか
+
+- 開く人がネットにつながり、HTML を1つのファイルで渡したいときは、CDN の形にする。たいていはこちらでよい。
+- ネットにつながらない場所で開く、または外のサーバーに頼りたくないときは、同じフォルダの形にする。渡すものは3つのファイルになる。
+- どちらか決められないときは、CDN の形にする。
+
+### ライセンスの扱い
+
+`atlas-canvas.js` は、同梱したライブラリのライセンスに従う。
+
+- CDN の形では、HTML にライブラリのコードを入れず、jsDelivr が GitHub の公開されたファイルを配る。同じタグには `THIRD_PARTY_LICENSES.md` もある。HTML に `THIRD_PARTY_LICENSES.md` を添える必要はないが、上の例のように、`<script>` の近くに同じタグの `THIRD_PARTY_LICENSES.md` へのリンクをコメントで書く。
+- 同じフォルダの形では、`atlas-canvas.js` を写して渡すことになるので、`THIRD_PARTY_LICENSES.md` も必ず一緒に渡す。
 
 ## 進め方
 
 1. 図を描く。図の決まりは、それぞれの図のファイルに従う。
 2. HTML を書く。flowchart の図とクラス図（State Type 図と Example 図）は `<pre class="atlas-diagram">` に入れる（下の「書式」）。
-3. `assets/atlas-canvas.js` を、HTML と同じフォルダに写す。HTML の `<body>` の最後で `<script src="atlas-canvas.js"></script>` と読む。
+3. 読み込み方を決める（上の「どちらを選ぶか」）。HTML の `<body>` の最後で `atlas-canvas.js` を `<script src>` で読む。同じフォルダの形では、`assets/atlas-canvas.js` と `assets/THIRD_PARTY_LICENSES.md` を HTML と同じフォルダに写す。
 4. 人に、HTML をブラウザで開き、箱を動かして「Mermaid をコピー」を押すよう伝える。コピーしたテキストには、全部の箱の位置の行が入る。
 5. 人が位置の行を含んだ Mermaid を渡したら、それを元の図にする。作り直すときは、`common.md` の「位置の行」の決まりを守る。
 
@@ -31,7 +71,7 @@ flowchart LR
   %% layout web 0 200
   %% layout api 320 40
 </pre>
-<script src="atlas-canvas.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.1.0/skills/design-atlas/assets/atlas-canvas.js"></script>
 ```
 
 - `<pre class="atlas-diagram">` の中身は、図の Mermaid そのもの（フロントマターの `title` も含める）。`<pre>` の中の `<` と `&` は、HTML の決まりどおり `&lt;` と `&amp;` にする。ラベルの `<br/>` は `&lt;br/&gt;` と書く。クラス図の `<<interface>>` は `&lt;&lt;interface&gt;&gt;` と書く（そのまま書くと、ブラウザが HTML のタグとして読み、図が壊れる）。
@@ -68,6 +108,7 @@ classDiagram
 ## 確かめること
 
 - flowchart の図とクラス図（State Type 図と Example 図）がすべて `<pre class="atlas-diagram">` に入っているか
-- `atlas-canvas.js` が HTML と同じフォルダにあり、`<script src>` の名前と合っているか
+- CDN の形では、`<script src>` の URL がブランチ（`@main` など）でなくタグを指しているか。`THIRD_PARTY_LICENSES.md` へのリンクも同じタグか
+- 同じフォルダの形では、`atlas-canvas.js` と `THIRD_PARTY_LICENSES.md` が HTML と同じフォルダにあり、`<script src>` の名前と合っているか
 - 図の Mermaid の中の `<` が `&lt;` になっているか（クラス図の `<<interface>>` を含む）
 - 位置の行がある図を作り直したとき、位置の行が残り、ノードの ID が変わっていないか
