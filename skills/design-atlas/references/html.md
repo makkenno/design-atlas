@@ -101,10 +101,6 @@ classDiagram
 </pre>
 ```
 
-## 動かせる図にしないもの
-
-到達の行列と権限の行列は、HTML の表にする。`class="atlas-diagram"` を付けない。
-
 ## 確かめること
 
 - flowchart の図とクラス図（State Type 図と Example 図）がすべて `<pre class="atlas-diagram">` に入っているか
