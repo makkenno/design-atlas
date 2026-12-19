@@ -8,7 +8,7 @@
 
 ## 使うもの
 
-- `assets/atlas-canvas.js`: 埋め込み用の図。1ファイルで動き、file:// で開いた HTML でも動く。大きさは約 4.2MB（gzip で約 1.2MB）。大半は Mermaid のパーサーである。
+- `assets/atlas-canvas.js`: 埋め込み用の図。1ファイルで動き、file:// で開いた HTML でも動く。大きさは約 4.5MB（gzip で約 1.2MB）。大半は Mermaid のパーサーである。
 - `assets/THIRD_PARTY_LICENSES.md`: `atlas-canvas.js` に同梱したライブラリ（React、React Flow、Mermaid など）のライセンス。
 - `assets/atlas-example.html`: 見本。架空のネットショップの「注文する」の Dynamic 図、Flowchart 図、State Type 図、Example 図を載せている。
 
@@ -21,11 +21,11 @@
 jsDelivr が配信する GitHub のファイルを、タグで版を固定して読む。HTML は1つのファイルだけで渡せる。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.1.0/skills/design-atlas/assets/atlas-canvas.js"></script>
-<!-- atlas-canvas.js が同梱するライブラリのライセンス: https://github.com/makkenno/design-atlas/blob/v0.1.0/skills/design-atlas/assets/THIRD_PARTY_LICENSES.md -->
+<script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.2.0/skills/design-atlas/assets/atlas-canvas.js"></script>
+<!-- atlas-canvas.js が同梱するライブラリのライセンス: https://github.com/makkenno/design-atlas/blob/v0.2.0/skills/design-atlas/assets/THIRD_PARTY_LICENSES.md -->
 ```
 
-- URL の `@` の後ろには、タグ（`v0.1.0` など）を書く。使えるタグは https://github.com/makkenno/design-atlas/tags で確かめ、新しいものを使う。
+- URL の `@` の後ろには、タグ（`v0.2.0` など）を書く。使えるタグは https://github.com/makkenno/design-atlas/tags で確かめ、新しいものを使う。
 - `@main` のようなブランチの名前は使わない。jsDelivr はブランチの URL を最大12時間キャッシュするので、新しい `atlas-canvas.js` がいつ届くか読めない。タグの URL の中身は変わらないので、HTML を開くたびに同じ図になる。
 - 開く人のブラウザが cdn.jsdelivr.net につながる必要がある。
 
@@ -71,7 +71,7 @@ flowchart LR
   %% layout web 0 200
   %% layout api 320 40
 </pre>
-<script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.1.0/skills/design-atlas/assets/atlas-canvas.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/makkenno/design-atlas@v0.2.0/skills/design-atlas/assets/atlas-canvas.js"></script>
 ```
 
 - `<pre class="atlas-diagram">` の中身は、図の Mermaid そのもの（フロントマターの `title` も含める）。`<pre>` の中の `<` と `&` は、HTML の決まりどおり `&lt;` と `&amp;` にする。ラベルの `<br/>` は `&lt;br/&gt;` と書く。クラス図の `<<interface>>` は `&lt;&lt;interface&gt;&gt;` と書く（そのまま書くと、ブラウザが HTML のタグとして読み、図が壊れる）。
